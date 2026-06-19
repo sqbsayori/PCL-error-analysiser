@@ -1,0 +1,134 @@
+MC Crash Analyzer (PCL2) - 需求与命令记录
+===========================================
+
+1. 项目目标
+-----------
+编写一个 Minecraft (PCL2 启动器) 游戏崩溃分析客户端，帮助玩家自动分析崩溃报告压缩包，找出根本原因并给出解决方案。
+
+2. 技术选型决策
+---------------
+运行形态：桌面 GUI 应用
+编程语言：Python（后期否决了 Java 混合方案，改为纯 Python）
+GUI 框架：PySide6 / PyQt6（最终使用 PySide6）
+AI 接口：同时支持 OpenAI 兼容接口 + Anthropic Claude
+分析方式：规则 + AI 混合 → 后期简化为"原始文本直传 AI + 本地规则兜底"
+知识库：内置 SQLite 本地知识库 + 联网搜索（GitHub Issues）
+
+3. 核心架构
+-----------
+mc-crash-analyzer/
+├── main.py                    # 程序入口
+├── gui/                       # PySide6 界面
+│   ├── main_window.py         # 主窗口（拖拽区、模式选择、进度条、深色主题）
+│   ├── settings_dialog.py     # 设置面板（AI 服务商切换、API Key、联网开关）
+│   └── report_view.py         # 独立报告展示组件
+├── core/                      # 核心逻辑
+│   ├── extractor.py           # ZIP 解压
+│   ├── log_finder.py          # 智能定位最新崩溃日志
+│   ├── analyzer.py            # 分析编排（解压→找文件→读文本→AI/本地）
+│   └── report_builder.py      # 报告生成（Markdown → HTML）
+├── engine/                    # 分析引擎
+│   ├── ai_client.py           # OpenAI + Claude 统一接口
+│   ├── rule_engine.py         # 18 条预置规则 + 退出码 + Mod 冲突检测
+│   ├── knowledge_base.py      # SQLite 本地知识库
+│   └── web_searcher.py        # 联网搜索（GitHub Issues）
+├── knowledge/                 # 知识数据
+│   ├── schema.sql             # 数据库建表
+│   └── seed_data.json         # 13 种崩溃类型 + 退出码 + Mod 兼容性
+└── utils/
+    └── config.py              # 配置管理
+
+4. 各阶段改进命令
+-----------------
+
+4.1 文件查找优化
+问题：PCL2 导出的 ZIP 文件结构特殊，包含以下文件（均在根目录）：
+  - [游戏实例名].json       (如 cti.json)
+  - latest.log               (游戏日志)
+  - PCL启动器日志.txt         (PCL 启动器日志)
+  - 环境与启动信息.txt        (环境与启动信息)
+  - 启动脚本.bat              (启动脚本)
+  - 游戏崩溃前输出.txt        (崩溃前控制台输出)
+  - hs_err_pid****.log       (JVM 原生崩溃日志)
+改进：
+  - log_finder.py 增加根级 latest.log 搜索（PCL2 导出版）
+  - 排除上述元数据文件（不当作崩溃日志）
+  - 新增 find_supplementary() 收集辅助文件
+
+4.2 模型名称修复
+问题：DeepSeek API 接收到带 "(推荐)" 后缀的模型名
+原因：QComboBox.currentText() 返回显示文本，应改为 currentData()
+修复：settings_dialog.py 中 deepseek_model 改用 currentData()
+
+4.3 级联注册失败识别
+问题：Forge ModLoadingException 级联失败中，多个 Mod 集体报错，
+      但根因只有一个（第一个 Suppressed 异常）
+改进：
+  - analyzer.py 新增 _detect_cascade() 方法
+  - 通过 split("Suppressed: ") 分块识别级联
+  - report_builder.py 新增级联失败专属分析区域
+  - seed_data.json 新增 6 条相关规则
+
+4.4 简化分析流程
+命令："去除前期的数据清洗部分而直接把 txt 文件传给 ai 进行分析"
+改进：
+  - analyzer.py 从 400+ 行简化到 ~200 行
+  - 移除复杂正则解析，改为原始文本直传 AI
+  - AI 模式：解压 → 找文件 → 读文本 → 传 AI → 渲染回复
+  - 新增本地规则分析模式（AI 不可用时自动降级）
+
+4.5 分析模式选择
+命令："加一个模式选择的功能按用户自行选择是否使用 ai"
+改进：
+  - GUI 标题栏新增 QComboBox：🤖 AI 分析 / 🔍 本地规则
+  - AI 模式：全文发送给 AI，由 AI 生成诊断报告
+  - 本地模式：规则引擎 + 正则提取 + 知识库 + 联网搜索
+  - AI 失败自动降级到本地
+
+4.6 游戏崩溃前输出传给 AI
+命令："游戏崩溃前输出.txt中包括了重要的错误内容 可以传给ai来检查"
+改进：
+  - AnalysisResult 新增 pre_crash_output 字段
+  - AI prompt 新增「游戏崩溃前控制台输出」区域
+  - analyzer 读取 游戏崩溃前输出.txt 并传入 AI
+
+4.7 环境信息显示优化
+命令："环境与启动信息中包括了环境与启动信息 可以放在开头的 gui 中"
+改进：
+  - report_builder.py 中 env_info 解析为表格行
+  - 直接在「基本信息」表中展示 OS/CPU/内存/GPU
+
+4.8 移除 Mod 数显示
+命令："由于 mod 总数不好检查且启动其中可以直接查看可以取消这个显示"
+改进：报告模板删除「已安装 Mod 数」行
+
+4.9 联网搜索集成
+命令："本地规则的网页查询呢"
+改进：
+  - analyzer._run_local_analysis() 新增 WebSearcher 调用
+  - report_builder.build_local() 新增「联网搜索结果」区域
+  - 受设置中「启用联网搜索」开关控制
+
+5. 打包发布
+-----------
+命令："打包 exe"
+方法：PyInstaller --onefile --windowed
+结果：MC-Crash-Analyzer.exe (320 MB)
+命令："将这份代码提交到代码仓库"
+结果：https://github.com/sqbsayori/PCL-error-analysiser
+
+6. 功能总结
+-----------
+分析模式：
+  🤖 AI 分析：全文发给 AI（OpenAI/DeepSeek/Claude），AI 生成完整诊断报告
+  🔍 本地规则：规则引擎(18条) + SQLite知识库 + GitHub Issues搜索 → 结构化报告
+
+支持格式：.zip 压缩包（PCL2 崩溃报告导出）
+
+报告内容（本地模式）：
+  - 基本信息（MC/Java版本）
+  - 系统环境（OS/CPU/内存/GPU）
+  - 崩溃原因分析（异常类型 + 根因 + 规则引擎诊断 + 置信度）
+  - 解决方案（知识库/规则建议）
+  - 联网搜索结果（GitHub Issues）
+  - Mod 列表
