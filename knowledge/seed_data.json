@@ -1,0 +1,206 @@
+{
+  "known_crashes": [
+    {
+      "category": "OUT_OF_MEMORY",
+      "pattern": "java\\.lang\\.OutOfMemoryError",
+      "sub_patterns": ["Java heap space", "GC overhead limit exceeded", "Metaspace"],
+      "mod_names": "",
+      "description": "JVM 堆内存不足，无法为游戏分配足够内存",
+      "solution": "1. 在 PCL2 启动器 设置 → 游戏Java → 最大内存 调大至 4096MB 或更高\n2. 如果已超过 8GB，请移除部分大型 Mod（如大型整合包中的地图 Mod）\n3. 确认使用的是 64 位 Java（32 位 Java 最大仅能分配约 1.5GB）",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "MIXIN_CONFLICT",
+      "pattern": "MixinTransformationException|MixinApplyError|MixinTargetAlreadyAppliedException",
+      "sub_patterns": ["org\\.spongepowered\\.asm\\.mixins"],
+      "mod_names": "",
+      "description": "Mixin 注入失败，通常由两个 Mod 对同一游戏代码进行了不兼容的修改导致",
+      "solution": "1. 查看堆栈中出现的 Mod 类名，卸载最近安装的那个 Mod\n2. 更新涉事 Mod 到最新版本（Forge/Fabric 对应版本）\n3. 如果是 OptiFine 与 Rubidium/Sodium 冲突，二选一保留\n4. 检查是否混装了 Forge 和 Fabric 的 Mod",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "JAVA_VERSION",
+      "pattern": "Unsupported class file major version|java\\.lang\\.UnsupportedClassVersionError|class file version",
+      "sub_patterns": ["major version 61", "major version 65", "class file version 55", "class file version 52"],
+      "mod_names": "",
+      "description": "Java 版本与 Minecraft 版本不匹配",
+      "solution": "1. Minecraft 1.17+ 需要 Java 17\n2. Minecraft 1.18+ 建议 Java 17 或 21\n3. Minecraft 1.20.5+ 需要 Java 21\n4. 在 PCL2 中：设置 → 游戏Java → 选择对应的 Microsoft JDK 版本",
+      "references_url": "https://help.minecraft.net/hc/en-us/articles/4408883771533",
+      "severity": "high"
+    },
+    {
+      "category": "MOD_CONFLICT",
+      "pattern": "ModResolutionException|DuplicateModsFoundException|IncompatibleModException",
+      "sub_patterns": ["mods\\.toml", "META-INF/mods\\.toml"],
+      "mod_names": "",
+      "description": "Mod 加载时检测到冲突：重复安装或版本不兼容",
+      "solution": "1. 检查是否有重复的 Mod（不同版本同时存在）\n2. 检查 Mod 版本是否匹配游戏版本\n3. 检查是否为 Fabric Mod 装到了 Forge 上（或反之）",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "NATIVE_CRASH",
+      "pattern": "EXCEPTION_ACCESS_VIOLATION|EXCEPTION_STACK_OVERFLOW|Process crashed with exit code",
+      "sub_patterns": ["nvoglv64|nvoglv32|atio6axx", "lwjgl", "jvm\\.dll"],
+      "mod_names": "",
+      "description": "JVM 本地层崩溃，通常与显卡驱动、声卡驱动或内存硬件问题相关",
+      "solution": "1. 更新显卡驱动（NVIDIA / AMD 官网下载最新版）\n2. 关闭显卡超频软件（如 MSI Afterburner）\n3. 在 PCL2 设置中关闭 \"不检查游戏完整性\" 以外的优化选项\n4. 尝试在启动参数中添加 -XX:+UseG1GC",
+      "references_url": "",
+      "severity": "critical"
+    },
+    {
+      "category": "NATIVE_CRASH",
+      "pattern": "Exit code -1073740791",
+      "sub_patterns": [],
+      "mod_names": "",
+      "description": "游戏进程被操作系统强制终止 (0xC0000409)，通常是显卡驱动崩溃",
+      "solution": "1. 使用 DDU 工具彻底卸载显卡驱动后重装\n2. 更新显卡驱动到最新版本\n3. 关闭后台 GPU 占用程序（浏览器硬件加速、OBS 等）\n4. 降低游戏画质设置",
+      "references_url": "",
+      "severity": "critical"
+    },
+    {
+      "category": "NATIVE_CRASH",
+      "pattern": "Exit code -805306369",
+      "sub_patterns": [],
+      "mod_names": "",
+      "description": "Java 分配内存失败，通常是分配内存超过了系统可用物理内存",
+      "solution": "1. 减少 PCL2 中的最大内存设置\n2. 关闭其他占用内存的程序（浏览器、IDE 等）\n3. 确认系统有足够的虚拟内存（页面文件 > 8GB）",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "NATIVE_CRASH",
+      "pattern": "Exit code 1",
+      "sub_patterns": [],
+      "mod_names": "",
+      "description": "Java 运行时环境启动失败，常见原因包括 Java 路径错误或 32/64 位不匹配",
+      "solution": "1. 在 PCL2 中重新选择 Java 路径\n2. 确保使用 64 位 Java（32 位不支持大型整合包）\n3. 检查 Java 是否被其他软件占用或破坏，可尝试重装 Java",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "DRIVER_ISSUE",
+      "pattern": "Could not create GL context|Pixel format not accelerated|GLFW error|Failed to locate library.*lwjgl",
+      "sub_patterns": ["org\\.lwjgl", "GLFW"],
+      "mod_names": "",
+      "description": "OpenGL 初始化失败，显卡驱动或系统图形库有问题",
+      "solution": "1. 更新显卡驱动\n2. 如果是老旧显卡可能不支持 Minecraft 所需 OpenGL 版本\n3. 检查是否误装了 OptiFine（可能与集成显卡不兼容）\n4. 在 PCL2 启动参数中尝试添加 -Dorg.lwjgl.opengl.Display.allowSoftwareOpenGL=true",
+      "references_url": "",
+      "severity": "critical"
+    },
+    {
+      "category": "MOD_CONFLICT",
+      "pattern": "NoSuchMethodError|NoSuchFieldError|AbstractMethodError",
+      "sub_patterns": [],
+      "mod_names": "",
+      "description": "Mod 调用了不存在的 Java 方法/字段，版本不匹配或 Mod 过旧",
+      "solution": "1. 更新引发错误的 Mod 到与游戏版本匹配的最新版\n2. 检查 Mod 是否为对应 Mod 加载器（Forge/Fabric/Quilt）设计\n3. 如果 Mod 已不再维护，寻找替代品",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "DATA_PACK",
+      "pattern": "JsonSyntaxException|Failed to parse recipe|Failed to load datapack",
+      "sub_patterns": ["data/", "recipes/", "loot_tables/"],
+      "mod_names": "",
+      "description": "数据包或合成配方 JSON 语法错误",
+      "solution": "1. 卸载最近安装的 Mod\n2. 检查 world/datapacks 目录下的数据包\n3. 如果是官方整合包报错，重新下载该包",
+      "references_url": "",
+      "severity": "medium"
+    },
+    {
+      "category": "CORRUPTED_WORLD",
+      "pattern": "Encrypted|Corrupt|Region file is corrupt",
+      "sub_patterns": ["AnvilChunkLoader", "RegionFileCache"],
+      "mod_names": "",
+      "description": "世界存档损坏",
+      "solution": "1. 使用备份恢复世界\n2. 使用 Minecraft Region Fixer 工具修复\n3. 删除 region 目录下损坏的 .mca 文件（会导致对应区块被重置）",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "NATIVE_CRASH",
+      "pattern": "EXCEPTION_ILLEGAL_INSTRUCTION|SIGILL",
+      "sub_patterns": [],
+      "mod_names": "",
+      "description": "CPU 执行了非法指令，常见于过旧的 CPU 运行新版本 Minecraft",
+      "solution": "1. 确认 CPU 支持 SSE4.2 指令集（Minecraft 1.18+ 需要）\n2. 如果 CPU 过旧，需要降级 Minecraft 版本\n3. 更新主板 BIOS 到最新版本",
+      "references_url": "",
+      "severity": "critical"
+    },
+    {
+      "category": "REGISTRY_CASCADE",
+      "pattern": "Failed to register some entries|Detected errors during registry event dispatch",
+      "sub_patterns": ["Suppressed:", "ModLoadingException", "Registry Object not present"],
+      "mod_names": "",
+      "description": "Mod 方块/物品注册时发生异常，导致注册事件链断裂，后续 Mod 级联报错。第一个 Suppressed 异常才是真正根因，后面的 'Registry Object not present' 错误均为被波及的受害者。",
+      "solution": "1. 找到崩溃报告中第一个 \"Suppressed:\" 段，该 Mod 为根因\n2. 移除或更新该 Mod 到与游戏版本兼容的版本\n3. 如果是预发布版（如 pre35、beta），换用正式版\n4. 检查该 Mod 是否与其他同功能 Mod 存在方块注册冲突",
+      "references_url": "",
+      "severity": "high"
+    },
+    {
+      "category": "MOD_CONFLICT",
+      "pattern": "Lengths of point arrays must be consistent with the size of the VoxelShape",
+      "sub_patterns": ["ArrayVoxelShape", "VoxelShapeHelper", "ParkBenchBlock"],
+      "mod_names": "cfm, ferritecore",
+      "description": "MrCrayfish's Furniture Mod 预发布版 (cfm pre35) 在 ParkBenchBlock 初始化时 VoxelShape 点数组不一致。可能与 FerriteCore 的 BlockStateCache Mixin 产生交互导致",
+      "solution": "1. 替换 cfm-7.0.0-pre35 为 cfm-7.0.0-pre36 或更高正式版\n2. 如仍崩溃，可尝试暂时移除 FerriteCore 排查 Mixin 冲突\n3. 从 CurseForge 下载 MrCrayfish's Furniture Mod 对应 1.19.2 的最新正式版",
+      "references_url": "https://www.curseforge.com/minecraft/mc-mods/mrcrayfish-furniture-mod",
+      "severity": "high"
+    },
+    {
+      "category": "MOD_CONFLICT",
+      "pattern": "Registry Object not present:",
+      "sub_patterns": [],
+      "mod_names": "",
+      "description": "Mod 尝试引用尚未注册的方块/物品/特征。如果前面还有 \"Failed to register some entries\"，这通常是级联失败的受害者而非根本原因",
+      "solution": "1. 先检查崩溃报告中是否有 \"Failed to register some entries\" 提示\n2. 如果有，找到第一个 \"Suppressed:\" 异常指向的 Mod，解决根因\n3. 如果只有单独此错误，检查 Mod 版本是否匹配当前 Minecraft/Forge 版本",
+      "references_url": "",
+      "severity": "medium"
+    },
+    {
+      "category": "MIXIN_CONFLICT",
+      "pattern": "ferritecore.*VoxelShape|ArrayVSAccess|VoxelShapeAccess",
+      "sub_patterns": ["ferritecore.blockstatecache", "DiscreteVSAccess", "BitSetDVSAccess"],
+      "mod_names": "ferritecore",
+      "description": "FerriteCore 对 VoxelShape/ArrayVoxelShape 的 Mixin 注入可能与其他同样 hook 了 VoxelShape 的 Mod 产生冲突",
+      "solution": "1. 更新 FerriteCore 到最新版\n2. 尝试在 ferritecore 配置中禁用有关 blockstatecache 的选项\n3. 如果问题持续，可暂时移除 FerriteCore 换用其他内存优化 Mod",
+      "references_url": "",
+      "severity": "medium"
+    },
+    {
+      "category": "MOD_CONFLICT",
+      "pattern": "GameData\\.postRegisterEvents|common_setup event phase",
+      "sub_patterns": ["encountered an error during the common_setup event phase"],
+      "mod_names": "",
+      "description": "Mod 在 common_setup 阶段初始化方块/物品注册时失败，常见于 Mod 版本与 Forge 版本不匹配或 Mod 内部代码 Bug",
+      "solution": "1. 确认 Mod 版本是否匹配对应的 Forge 和 Minecraft 版本\n2. 查找报错中提到的具体 Mod，到其 CurseForge/Modrinth 页面检查兼容性\n3. 如果是整合包专属 Mod，联系整合包作者获取更新",
+      "references_url": "",
+      "severity": "high"
+    }
+  ],
+  "exit_codes": [
+    {"code": "0", "meaning": "正常退出", "suggestion": "游戏正常关闭，非崩溃"},
+    {"code": "1", "meaning": "JVM 启动失败", "suggestion": "检查 Java 路径、架构（32/64位）、损坏的 Java 安装"},
+    {"code": "-1", "meaning": "进程被强制终止", "suggestion": "检查杀毒软件是否拦截，或系统强制结束了进程"},
+    {"code": "-1073740791", "meaning": "栈缓冲区溢出 / 显卡驱动崩溃 (0xC0000409)", "suggestion": "更新显卡驱动，检查 Mod 是否导致渲染死循环"},
+    {"code": "-1073740940", "meaning": "访问冲突 (0xC0000374)", "suggestion": "堆损坏，通常由 Mod 内存越界导致，逐个排查 Mod"},
+    {"code": "-1073741819", "meaning": "访问冲突 (0xC0000005)", "suggestion": "内存访问违规，常见于 JNI 调用失败或显卡驱动问题"},
+    {"code": "-805306369", "meaning": "内存分配失败", "suggestion": "分配内存超限，减小内存设置或关闭其他程序"},
+    {"code": "-1073741571", "meaning": "堆栈溢出 (0xC00000FD)", "suggestion": "递归调用过深，可能是某个 Mod 的 Bug"}
+  ],
+  "mod_conflicts": [
+    {"mod_a": "OptiFine", "mod_b": "Sodium", "status": "conflict", "description": "两者均为渲染优化 Mod，互斥", "fix_version": "二选一安装"},
+    {"mod_a": "OptiFine", "mod_b": "Rubidium", "status": "conflict", "description": "Rubidium 是 Sodium 的 Forge 移植版，与 OptiFine 不兼容", "fix_version": "二选一安装"},
+    {"mod_a": "OptiFine", "mod_b": "Iris", "status": "conflict", "description": "OptiFine 与 Iris Shaders 的某些版本不兼容", "fix_version": "使用 Oculus (Forge) 代替 OptiFine 的光影功能"},
+    {"mod_a": "Twilight Forest", "mod_b": "OptiFine", "status": "known_issue", "description": "暮色森林某些维度在 OptiFine 下渲染异常", "fix_version": "关闭 OptiFine 的快速渲染"},
+    {"mod_a": "Create", "mod_b": "OptiFine", "status": "known_issue", "description": "机械动力 Contraption 在 OptiFine 下可能出现渲染问题", "fix_version": "禁用 OptiFine 的渲染优化或改用 Embeddium"},
+    {"mod_a": "Rubidium", "mod_b": "Oculus", "status": "compatible", "description": "Forge 1.16.5+ 推荐组合", "fix_version": ""},
+    {"mod_a": "Embeddium", "mod_b": "Oculus", "status": "compatible", "description": "Forge 1.18.2+ 推荐组合", "fix_version": ""},
+    {"mod_a": "Sodium", "mod_b": "Iris", "status": "compatible", "description": "Fabric 推荐组合", "fix_version": ""},
+    {"mod_a": "FerriteCore", "mod_b": "MrCrayfish's Furniture Mod", "status": "known_issue", "description": "FerriteCore 的 VoxelShape Mixin 可能干扰 CFM 预发布版的方块形状注册", "fix_version": "更新 CFM 到最新正式版"},
+    {"mod_a": "FerriteCore", "mod_b": "CFM", "status": "known_issue", "description": "FerriteCore 的 VoxelShape Mixin 可能干扰 CFM 预发布版的方块形状注册", "fix_version": "更新 CFM 到最新正式版"}
+  ]
+}

@@ -1,0 +1,23 @@
+# Build artifacts
+*.exe
+*.spec
+build/
+dist/
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# Python
+*.egg-info/
+.eggs/
+
+# Temp files
+_logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
